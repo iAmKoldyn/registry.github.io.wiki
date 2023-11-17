@@ -72,3 +72,45 @@ spec:
       port: 5000
       targetPort: 5000
 ```
+
+---
+
+`my-registry-secret` не включен в предоставленный YAML-файл, потому что secret Kubernetes должны создаваться отдельно. Обычно они не включаются напрямую в YAML-файл вместе с развертываниями и сервисами по соображениям безопасности. Вместо этого они создаются с использованием команды `kubectl create secret`.
+
+Вот как вы можете создать `my-registry-secret` и затем использовать его в вашем деплое:
+
+### Создание `my-registry-secret`
+
+Вы можете создать `my-registry-secret`, используя следующую команду:
+
+```bash
+kubectl create secret docker-registry my-registry-secret --docker-server=registry-service:5000 --docker-username=<имя_пользователя> --docker-password=<пароль> --docker-email=<email>
+```
+
+Замените `<имя_пользователя>`, `<пароль>` и `<email>` на фактические учетные данные вашего Docker Registry.
+
+### Использование `my-registry-secret` в развертывании
+
+После создания secret-a, вы можете использовать его в файле YAML вашего деплоймента. Пример фрагмента, показывающего, как использовать этот secret в деплое:
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 1
+  ...
+  template:
+    ...
+    spec:
+      containers:
+      - name: my-app
+        image: registry-service:5000/my-app-image
+      imagePullSecrets:
+      - name: my-registry-secret
+```
+
+В этом примере `imagePullSecrets` используется для указания Kubernetes, какой secret использовать при загрузке приватного образа из вашего Docker Registry.
+
+Метод гарантирует, что конфиденциальные данные (например, учетные данные Docker Registry) обрабатываются безопасно и не раскрываются в тексте YAML-файлов.
