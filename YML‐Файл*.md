@@ -89,7 +89,7 @@ kubectl create secret docker-registry my-registry-secret --docker-server=registr
 
 Замените `<имя_пользователя>`, `<пароль>` и `<email>` на фактические учетные данные вашего Docker Registry.
 
-### Использование `my-registry-secret` в развертывании
+### Использование `my-registry-secret` в деплое
 
 После создания secret-a, вы можете использовать его в файле YAML вашего деплоймента. Пример фрагмента, показывающего, как использовать этот secret в деплое:
 
