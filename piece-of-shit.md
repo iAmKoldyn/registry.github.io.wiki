@@ -1,5 +1,20 @@
 ---
 
+## Шаг 1: Создание Secret-a для Docker Registry
+
+Перед развертыванием Docker Registry, необходимо создать secret для безопасного хранения учетных данных. Это обеспечит конфиденциальность важной информации и позволит использовать ее в процессе работы реестра.
+
+### Команда для Создания Secret-a
+```bash
+kubectl create secret docker-registry my-registry-secret --docker-server=registry-service:5000 --docker-username=<username> --docker-password=<password> --docker-email=<email>
+```
+- Замените `<username>`, `<password>` и `<email>` на ваши учетные данные Docker Registry.
+- Выполнение этой команды создаст secret с именем `my-registry-secret`, который будет использоваться для аутентификации в Docker Registry.
+
+## Шаг 2: Применение YAML Файла для Развертывания Docker Registry
+
+После создания secret-a, можно перейти к развертыванию Docker Registry в кластере Kubernetes. Это включает настройку постоянного хранилища (Persistent Storage), развертывание самого реестра и создание сервиса для доступа к нему.
+
 ### YAML Файл: `registry-complete-setup.yaml`
 ```yaml
 ---
@@ -65,18 +80,10 @@ spec:
       port: 5000
       targetPort: 5000
 ```
+- Сохраните содержимое в файл `registry-complete-setup.yaml`.
 
-### Команда для Создания Secret-a
+### Применение YAML Файла
 ```bash
-kubectl create secret docker-registry my-registry-secret --docker-server=registry-service:5000 --docker-username=<username> --docker-password=<password> --docker-email=<email>
+kubectl apply -f registry-complete-setup.yaml
 ```
-Замените `<username>`, `<paassword>` и `<email>` на ваши учетные данные Docker Registry.
-
-### Применение YAML Файла и Создание Secret-a
-1. **Примените YAML Файл**: Сохраните вышеуказанное содержимое в файл под названием `registry-complete-setup.yaml` и примените его, используя команду:
-   ```bash
-   kubectl apply -f registry-complete-setup.yaml
-   ```
-2. **Создайте Secret**: Используйте предоставленную команду для создания `my-registry-secret`, заменяя содержимое параметров на ваши фактические учетные данные реестра.
-
-Настройка развернет Docker Registry внутри кластера Kubernetes с персистентным волюмом для хранения данных и создаст secret для любых потребностей(аутентификации).
+- Эта команда применит конфигурацию, описанную в YAML-файле, создав необходимые ресурсы в вашем кластере Kubernetes.
