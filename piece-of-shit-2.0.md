@@ -127,13 +127,11 @@
        app: registry
      ports:
        - protocol: TCP
-         port: 
-
-5000
+         port: 5000
          targetPort: 5000
    ```
 
-   **Примените эту конфигурацию с помощью**:
+   Примените эту конфигурацию с помощью:
    ```bash
    kubectl apply -f registry-deployment.yaml
    ```
