@@ -133,7 +133,7 @@
          targetPort: 5000
    ```
 
-   Примените эту конфигурацию с помощью:
+   **Примените эту конфигурацию с помощью**:
    ```bash
    kubectl apply -f registry-deployment.yaml
    ```
