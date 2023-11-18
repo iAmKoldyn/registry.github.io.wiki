@@ -4,17 +4,16 @@
 
 ### Обзор
 
-В этом руководстве описаны:
-1. Установка контроллера Sealed Secrets в Kubernetes.
-2. Создание, шифрование и применение Sealed Secret для файла `htpasswd` Docker Registry.
+Это руководство описывает:
+1. Установку контроллера Sealed Secrets в Kubernetes.
+2. Автоматическую генерацию, шифрование и применение Sealed Secret для учетных данных Docker Registry.
 3. Развертывание защищенного Docker Registry в Kubernetes.
 
 ### Предварительные требования
 
 - Работающий кластер Kubernetes.
 - Установленный и настроенный `kubectl`.
-- Утилита `htpasswd` установлена (обычно входит в пакет `apache2-utils`).
-- Установленные `kubeseal` и контроллер Sealed Secrets.
+- Установленный `kubeseal` и контроллер Sealed Secrets.
 
 ### Пошаговая инструкция
 
@@ -25,32 +24,22 @@
    kubectl apply -f https://github.com/bitnami-labs/sealed-secrets/releases/download/v0.16.0/controller.yaml
    ```
 
-#### Шаг 2: Создание и шифрование файла `htpasswd`
+#### Шаг 2: Автоматическая генерация и шифрование учетных данных
 
-2. **Создайте файл `htpasswd`**:
-   ```bash
-   htpasswd -c htpasswd имя_пользователя
-   ```
-   Замените `имя_пользователя` на желаемое имя пользователя. Вам будет предложено ввести и подтвердить пароль.
+2. **Автоматическая генерация учетных данных**:
+   Создайте скрипт для генерации имени пользователя и пароля, например, с использованием `openssl`.
 
-3. **Создайте секрет Kubernetes из файла `htpasswd`**:
-   ```bash
-   kubectl create secret generic htpasswd-secret --from-file=htpasswd=./htpasswd --dry-run=client -o yaml > htpasswd-secret.yaml
-   ```
+3. **Создание и шифрование секрета Kubernetes**:
+   Автоматически создайте секрет Kubernetes из сгенерированных данных и зашифруйте его с помощью `kubeseal`.
 
-4. **Зашифруйте секрет с помощью Sealed Secrets**:
-   ```bash
-   kubeseal --format=yaml < htpasswd-secret.yaml > sealed-htpasswd-secret.yaml
-   ```
-
-5. **Примените Sealed Secret в вашем кластере**:
+4. **Примените Sealed Secret в вашем кластере**:
    ```bash
    kubectl apply -f sealed-htpasswd-secret.yaml
    ```
 
 #### Шаг 3: Развертывание Docker Registry в Kubernetes
 
-6. **Создайте и примените развертывание и сервис Docker Registry**:
+5. **Создание и применение конфигурации Docker Registry**:
 
    `registry-deployment.yaml`:
    ```yaml
@@ -138,4 +127,4 @@
 
 ### Заключение
 
-Следуя этим шагам, вы успешно развернули Docker Registry в вашем кластере Kubernetes. Реестр защищен базовой аутентификацией с использованием файла `htpasswd`, учетные данные которого надежно зашифрованы с использованием Sealed Secrets. Эта настройка обеспечивает, что конфиденциальные учетные данные не доступны напрямую, повышая безопасность вашей установки.
+Следуя этим шагам, вы успешно развернули Docker Registry в вашем кластере Kubernetes. Реестр защищен учетными данными, которые генерируются и шифруются автоматически, исключая возможность их просмотра даже администраторами Kubernetes. Это повышает безопасность установки и обеспечивает конфиденциальность важных данных.
