@@ -147,6 +147,37 @@
    ```bash
    kubectl apply -f registry-deployment.yaml
    ```
+#### Шаг 4: Настройка `imagePullSecrets` для доступа к образам Docker Registry
+
+4. **Добавление `imagePullSecrets` в конфигурации развертываний**:
+
+   Для каждого развертывания, которому требуется доступ к образам из защищенного Docker Registry, добавьте поле `imagePullSecrets`, ссылающееся на созданный секрет.
+
+   Пример `deployment.yaml` для приложения:
+   ```yaml
+   apiVersion: apps/v1
+   kind: Deployment
+   metadata:
+     name: my-app-deployment
+   spec:
+     replicas: 1
+     selector:
+       matchLabels:
+         app: my-app
+     template:
+       metadata:
+         labels:
+           app: my-app
+       spec:
+         containers:
+         - name: my-app
+           image: your-registry-url.com/your-image:tag
+         imagePullSecrets:
+         - name: htpasswd-secret
+   ```
+
+   Замените `your-registry-url.com/your-image:tag` на фактический путь к вашему образу.
+
 ### Как Kubernetes узнает о учетных данных и Docker Registry:
 
 1. Скрипт генерирует учетные данные и запечатывает их в Sealed Secret.
